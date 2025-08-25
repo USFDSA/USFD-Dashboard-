@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🦄 USFD Unicorn Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-color: #ff6f61;
+      --panel-bg: #fff;
+      --panel-shadow: 0 4px 24px #e7e7ef;
+      --panel-radius: 18px;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      padding: 30px 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .dashboard {
+      background: transparent;
+      max-width: 1500px;
+      width: 98%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 50vh;
+    }
+    .topbar {
+      display: none;
+    }
+    .main-content {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      margin-bottom: 30px;
+    }
+    .side-clock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      margin-right: 32px;
+      min-width: 180px;
+      margin-top: 0;
+      padding-top: 10px;
+    }
+    #clock-analog {
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 18px auto;
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .analog-face {
+      fill: #fff4f2;
+      stroke: var(--accent-color);
+      stroke-width: 4px;
+      filter: drop-shadow(0 4px 16px #ffe3de);
+    }
+    .analog-hour, .analog-minute, .analog-second {
+      stroke-linecap: round;
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      transition: transform 0.2s cubic-bezier(.4,2,.6,1);
+    }
+    .analog-hour {
+      stroke: var(--accent-color);
+      stroke-width: 6px;
+    }
+    .analog-minute {
+      stroke: #7a6f9b;
+      stroke-width: 3.5px;
+    }
+    .analog-second {
+      stroke: #ffb6a7;
+      stroke-width: 2px;
+    }
+    #clock-digital {
+      font-size: 2.5em;
+      color: #7a6f9b;
+      font-weight: 700;
+      margin-top: 10px;
+      letter-spacing: 2px;
+      min-width: 120px;
+      text-align: center;
+      display: block;
+    }
+    #themeColor {
+      position: absolute;
+      top: 30px;
+      right: 40px;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, var(--accent-color) 60%, #fff4f2 40%);
+      box-shadow: 0 4px 16px 0 rgba(255,111,97,0.18), 0 1.5px 8px 0 rgba(0,0,0,0.10);
+      cursor: pointer;
+      z-index: 10;
+      transition: box-shadow 0.2s, transform 0.2s, background 0.2s;
+      appearance: none;
+      outline: none;
+      padding: 0;
+    }
+    #themeColor::-webkit-color-swatch {
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 0 2px var(--accent-color), 0 2px 8px 0 rgba(255,111,97,0.10);
+      background: transparent;
+    }
+    #themeColor::-moz-color-swatch {
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 0 2px var(--accent-color), 0 2px 8px 0 rgba(255,111,97,0.10);
+      background: transparent;
+    }
+    #themeColor:focus, #themeColor:hover {
+      box-shadow: 0 6px 24px 0 rgba(255,111,97,0.28), 0 2.5px 12px 0 rgba(0,0,0,0.13);
+      transform: scale(1.07);
+    }
+    .color-wheel-icon {
+      pointer-events: none;
+      position: absolute;
+      top: 36px;
+      right: 56px;
+      width: 28px;
+      height: 28px;
+      z-index: 11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.10));
+    }
+    .main-content {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      margin-bottom: 30px;
+    }
+    .panel {
+      background: var(--panel-bg);
+      border-radius: var(--panel-radius);
+      box-shadow: var(--panel-shadow);
+      padding: 28px 24px 22px 24px;
+      min-width: 320px;
+      flex: 1 1 0;
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .calendar-section .calendar {
+      margin-top: 10px;
+    }
+    h2 {
+      color: var(--accent-color);
+      margin-bottom: 18px;
+      font-size: 1.35em;
+      letter-spacing: 1px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .calendar div {
+      padding: 10px 0;
+      background: #fff4f2;
+      border-radius: 10px;
+      text-align: center;
+      min-width: 32px;
+      min-height: 32px;
+      font-size: 1.08em;
+      transition: background 0.2s, color 0.2s;
+    }
+    .calendar div.today {
+      background-color: var(--accent-color);
+      color: #fff;
+      font-weight: bold;
+    }
+    .calendar div.selected {
+      border: 2px solid var(--accent-color);
+      background: #ffe3de;
+      color: var(--accent-color);
+      font-weight: bold;
+    }
+    #selectedDateDisplay {
+      margin-top: 12px;
+      font-size: 1.08em;
+      color: var(--accent-color);
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .calendar-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    .calendar-controls button, .calendar-controls span {
+      font-size: 1.1em;
+    }
+    .calendar-controls button {
+      background: var(--accent-color);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .calendar-controls button#todayBtn {
+      background: #fff4f2;
+      color: var(--accent-color);
+      border: 1px solid var(--accent-color);
+      margin-left: 8px;
+      font-size: 1em;
+      padding: 4px 16px;
+      font-weight: 600;
+    }
+    .calendar-controls button#todayBtn:hover {
+      background: var(--accent-color);
+      color: #fff;
+    }
+    /* Reminder Panel */
+    #reminderPanel {
+      width: 100%;
+    }
+    #reminderList > div {
+      background: #f8f6ff;
+      border-radius: 7px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      font-size: 1em;
+    }
+    #reminderList button {
+      margin-left: 6px;
+      font-size: 0.95em;
+    }
+    #reminderForm {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    #reminderInput {
+      flex: 1;
+      padding: 7px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+    #reminderForm button[type="submit"] {
+      padding: 7px 16px;
+      border-radius: 6px;
+      background: var(--accent-color);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #noDateMsg {
+      color: #aaa;
+      text-align: center;
+      margin-top: 10px;
+    }
+    /* Upcoming Reminders */
+    .upcoming-section ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+    }
+    .upcoming-section li {
+      text-align: left;
+      margin-bottom: 2px;
+      font-size: 1em;
+    }
+    .upcoming-section select {
+      margin-left: 6px;
+      padding: 7px 36px 7px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--accent-color);
+      background: #fff4f2;
+      color: var(--accent-color);
+      font-size: 1em;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      box-shadow: 0 2px 8px 0 rgba(255,111,97,0.08);
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      outline: none;
+      cursor: pointer;
+      transition: border 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .upcoming-section select:focus, .upcoming-section select:hover {
+      border: 2px solid var(--accent-color);
+      box-shadow: 0 4px 16px 0 rgba(255,111,97,0.13);
+    }
+    .dropdown-arrow {
+      pointer-events: none;
+      position: absolute;
+      right: 32px;
+      top: 54px;
+      width: 22px;
+      height: 22px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Links Section */
+    .links-section {
+      margin-top: 32px;
+      margin-bottom: 0;
+    }
+    .links-section h2 {
+      margin-bottom: 12px;
+      font-size: 1.18em;
+      color: #7a6f9b;
+      letter-spacing: 0.5px;
+    }
+    .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: space-between;
+    }
+    .link-box {
+      background: #e0e5ec;
+      border-radius: 12px;
+      box-shadow: 4px 4px 10px #d0d4d9, -4px -4px 10px #fff;
+      margin-bottom: 15px;
+      padding: 15px 20px;
+      font-size: 1.1em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-decoration: none;
+      color: #7a6f9b;
+      transition: all 0.2s;
+      flex: 1 1 calc(25% - 15px);
+      text-align: center;
+      min-width: 350px;
+    }
+    .link-box:hover {
+      background: var(--accent-color);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    footer {
+      text-align: center;
+      font-size: 0.95em;
+      color: #aaa;
+      margin-top: 40px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+    @media (max-width: 1200px) {
+      .main-content {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 24px;
+      }
+      .panel {
+        min-width: 0;
+      }
+    }
+    @media (max-width: 700px) {
+      .dashboard {
+        padding: 0;
+      }
+      .main-content {
+        gap: 12px;
+      }
+      .panel {
+        padding: 16px 8px;
+      }
+      .link-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+
+    /* Set a fixed height for all panels based on the calendar panel */
+    .calendar-section,
+    .reminder-section,
+    .upcoming-section {
+      height: 520px; /* Adjust this value to match your calendar panel's height */
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Make Reminder and Upcoming Reminders panels scrollable */
+    .reminder-section,
+    .upcoming-section {
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1 style="text-align:center;font-size:2.3em;font-weight:800;letter-spacing:2px;color:var(--accent-color);margin-bottom:18px;margin-top:10px;">USFD SA DIVISION</h1>
+  <input type="color" id="themeColor" value="#ff6f61" title="Choose your pastel power 🦄"/>
+  <span class="color-wheel-icon">
+    <svg viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="16" cy="16" r="14" stroke="#ff6f61" stroke-width="2.5" fill="url(#wheelGradient)"/>
+      <g filter="url(#shadow)">
+        <circle cx="16" cy="16" r="8" fill="#fff" fill-opacity="0.7"/>
+      </g>
+      <defs>
+        <radialGradient id="wheelGradient" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+          <stop offset="0%" stop-color="#fff"/>
+          <stop offset="60%" stop-color="#ffe3de"/>
+          <stop offset="100%" stop-color="#ff6f61"/>
+        </radialGradient>
+        <filter id="shadow" x="0" y="0" width="32" height="32" filterUnits="userSpaceOnUse">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#ff6f61" flood-opacity="0.12"/>
+        </filter>
+      </defs>
+    </svg>
+  </span>
+    <div class="dashboard">
+      <div class="main-content">
+        <div class="side-clock">
+          <div id="clock-analog">
+            <svg id="analogSVG" width="160" height="160" viewBox="0 0 160 160">
+              <circle class="analog-face" cx="80" cy="80" r="72"/>
+              <g id="hour-group"><line id="analog-hour" class="analog-hour" x1="80" y1="80" x2="80" y2="40" /></g>
+              <g id="minute-group"><line id="analog-minute" class="analog-minute" x1="80" y1="80" x2="80" y2="24" /></g>
+              <g id="second-group"><line id="analog-second" class="analog-second" x1="80" y1="80" x2="80" y2="14" /></g>
+              <circle cx="80" cy="80" r="5" fill="#ff6f61"/>
+            </svg>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;gap:32px;">
+      <!-- Calendar Section -->
+      <div class="panel calendar-section">
+        <h2>📅 Calendar</h2>
+        <div class="calendar-controls">
+          <button id="prevMonth">&#8592;</button>
+          <span id="monthYear" style="font-weight:bold;"></span>
+          <button id="nextMonth">&#8594;</button>
+          <button id="todayBtn">Today</button>
+        </div>
+        <div class="calendar" id="calendar"></div>
+        <div id="selectedDateDisplay"></div>
+      </div>
+      <!-- Reminder Panel -->
+      <div class="panel reminder-section">
+        <h2>⏰ Reminder</h2>
+        <div id="reminderPanel">
+          <div id="reminderList" style="margin-bottom:10px;"></div>
+          <form id="reminderForm" style="display:none;">
+            <input type="text" id="reminderInput" placeholder="Add a reminder..." />
+            <button type="submit">Add</button>
+          </form>
+          <div id="noDateMsg" style="color:#aaa;">Select a date to add/view reminders.</div>
+        </div>
+      </div>
+      <!-- Upcoming Reminders Section -->
+      <div class="panel upcoming-section">
+        <h2>📅 Upcoming Reminders</h2>
+        <div style="margin-bottom:10px; position:relative; display:inline-block;">
+          <label for="upcomingRange" style="font-weight:bold;">Show for: </label>
+          <select id="upcomingRange">
+            <option value="7">1 Week</option>
+            <option value="15">Fortnight</option>
+            <option value="30">1 Month</option>
+          </select>
+          <span class="dropdown-arrow">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="9" cy="9" r="9" fill="#ffe3de"/>
+              <path d="M5.5 7.5L9 11L12.5 7.5" stroke="#ff6f61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+        <div id="upcomingList" style="min-height:40px; color:#7a6f9b;"></div>
+      </div>
+      </div>
+    </div>
+    </div>
+    <!-- USFD Links Section -->
+    <div class="links-section">
+      <h2>🔗 USFD Inspection Links</h2>
+      <div class="link-row">
+        <a class="link-box" href="https://ircep.gov.in/TMS/USFDInspectionDue.jsp" target="_blank">
+          🔍 USFD Inspection Due
+        </a>
+        <a class="link-box" href="https://ircep.gov.in/TMS/USFDInspectionWeldDue.jsp" target="_blank">
+          🔧 Weld Inspection Due
+        </a>
+        <a class="link-box" href="https://ircep.gov.in/TMS/USFDInspectionSEJTODue.jsp" target="_blank">
+          🔀 SEJTO Inspection Due
+        </a>
+        <a class="link-box" href="https://ircep.gov.in/TMS/USFDInspectionWeldDueLoopline.jsp" target="_blank">
+          🔁 Loopline Weld Inspection
+        </a>
+      </div>
+    </div>
+    <!-- USFD Report Links Section -->
+    <div class="links-section">
+      <h2>🔗 USFD Report Links</h2>
+      <div class="link-row">
+        <a class="link-box" href="https://ircep.gov.in/TMS/ReportServletUSFD?type=O" target="_blank">
+          📊 kM USFD test Report History
+        </a>
+        <a class="link-box" href="https://ircep.gov.in/TMS/ReportServletUSFD" target="_blank">
+          📋 USFD Team Reports
+        </a>
+        <a class="link-box" href="https://ircep.gov.in/TMS/USFDWeldAnalysisReportParam.jsp" target="_blank">
+          📈 USFD Test Analysis Report
+        </a>
+        <a class="link-box" href="https://ircep.gov.in/TMS/USFDReportArchive.jsp" target="_blank">
+          🗂️ Archived Reports
+        </a>
+      </div>
+    </div>
+    <footer>
+      🦄 Made with pastel magic • © 2025 USFD Unicorn Dashboard
+    </footer>
+  </div>
+  <script>
+    // Analog + Digital Railway Clock
+    function updateClock() {
+      const now = new Date();
+      const hour = now.getHours();
+      const min = now.getMinutes();
+      const sec = now.getSeconds();
+      // Analog (for 160x160 SVG)
+      // 24-hour: 360/24=15deg per hour
+      const hourAngle = ((hour % 24) + min / 60) * 15;
+      const minAngle = min * 6;
+      const secAngle = sec * 6;
+      document.getElementById('hour-group').setAttribute('transform', `rotate(${hourAngle} 80 80)`);
+      document.getElementById('minute-group').setAttribute('transform', `rotate(${minAngle} 80 80)`);
+      document.getElementById('second-group').setAttribute('transform', `rotate(${secAngle} 80 80)`);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Calendar with month navigation
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedDate = null;
+
+    function hasReminders(year, month, day) {
+      const key = `reminders-${year}-${month}-${day}`;
+      const reminders = JSON.parse(localStorage.getItem(key) || '[]');
+      return reminders.length > 0;
+    }
+
+    function generateCalendar(year = calYear, month = calMonth) {
+      const calendar = document.getElementById('calendar');
+      const monthYear = document.getElementById('monthYear');
+      calendar.innerHTML = '';
+      const todayObj = new Date();
+      const today = (year === todayObj.getFullYear() && month === todayObj.getMonth()) ? todayObj.getDate() : null;
+      const days = new Date(year, month + 1, 0).getDate();
+      const firstDay = new Date(year, month, 1).getDay();
+      const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      monthYear.textContent = `${new Date(year, month).toLocaleString('default', { month: 'long', year: 'numeric' })}`;
+
+      weekdays.forEach(d => {
+        const el = document.createElement('div');
+        el.innerText = d;
+        el.style.fontWeight = 'bold';
+        calendar.appendChild(el);
+      });
+
+      for (let i = 0; i < firstDay; i++) {
+        calendar.appendChild(document.createElement('div'));
+      }
+
+      for (let d = 1; d <= days; d++) {
+        const el = document.createElement('div');
+        el.innerText = d;
+        if (d === today) el.classList.add('today');
+        // Highlight selected date
+        if (
+          selectedDate &&
+          selectedDate.year === year &&
+          selectedDate.month === month &&
+          selectedDate.day === d
+        ) {
+          el.classList.add('selected');
+        }
+        // Add marker if reminders exist
+        if (hasReminders(year, month, d)) {
+          const marker = document.createElement('span');
+          marker.style.display = 'inline-block';
+          marker.style.width = '8px';
+          marker.style.height = '8px';
+          marker.style.background = 'var(--accent-color)';
+          marker.style.borderRadius = '50%';
+          marker.style.marginLeft = '5px';
+          marker.style.verticalAlign = 'middle';
+          marker.title = 'Reminders exist for this date';
+          el.appendChild(marker);
+        }
+        el.style.cursor = 'pointer';
+        el.onclick = function() {
+          selectedDate = { year, month, day: d };
+          showSelectedDate();
+          generateCalendar(year, month);
+        };
+        calendar.appendChild(el);
+      }
+      showSelectedDate();
+    }
+
+    // Reminder logic
+    function getReminderKey(dateObj) {
+      return `reminders-${dateObj.getFullYear()}-${dateObj.getMonth()}-${dateObj.getDate()}`;
+    }
+
+    function loadReminders(dateObj) {
+      const key = getReminderKey(dateObj);
+      return JSON.parse(localStorage.getItem(key) || '[]');
+    }
+
+    function saveReminders(dateObj, reminders) {
+      const key = getReminderKey(dateObj);
+      localStorage.setItem(key, JSON.stringify(reminders));
+    }
+
+    function renderReminders() {
+      const reminderList = document.getElementById('reminderList');
+      const reminderForm = document.getElementById('reminderForm');
+      const noDateMsg = document.getElementById('noDateMsg');
+      reminderList.innerHTML = '';
+      if (!selectedDate) {
+        reminderForm.style.display = 'none';
+        noDateMsg.style.display = '';
+        return;
+      }
+      reminderForm.style.display = '';
+      noDateMsg.style.display = 'none';
+      const dateObj = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
+      let reminders = loadReminders(dateObj);
+      if (reminders.length === 0) {
+        reminderList.innerHTML = '<div style="color:#aaa;">No reminders for this date.</div>';
+      } else {
+        reminders.forEach((rem, idx) => {
+          const div = document.createElement('div');
+          div.style.display = 'flex';
+          div.style.alignItems = 'center';
+          div.style.marginBottom = '6px';
+          div.innerHTML = `
+            <span style="flex:1;">${rem}</span>
+            <button data-edit="${idx}" style="margin-right:5px;background:#ffe3de;color:var(--accent-color);border:none;border-radius:4px;padding:2px 8px;cursor:pointer;">Edit</button>
+            <button data-del="${idx}" style="background:var(--accent-color);color:#fff;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;">Delete</button>
+          `;
+          reminderList.appendChild(div);
+        });
+      }
+      // Edit reminder
+      reminderList.querySelectorAll('button[data-edit]').forEach(btn => {
+        btn.onclick = function() {
+          const idx = +btn.getAttribute('data-edit');
+          const input = document.getElementById('reminderInput');
+          input.value = reminders[idx];
+          input.focus();
+          input.setAttribute('data-editing', idx);
+        };
+      });
+      // Delete reminder
+      reminderList.querySelectorAll('button[data-del]').forEach(btn => {
+        btn.onclick = function() {
+          const idx = +btn.getAttribute('data-del');
+          reminders.splice(idx, 1);
+          saveReminders(dateObj, reminders);
+          renderReminders();
+        };
+      });
+    }
+
+    // Add/Edit reminder
+    document.getElementById('reminderForm').onsubmit = function(e) {
+      e.preventDefault();
+      if (!selectedDate) return;
+      const input = document.getElementById('reminderInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const dateObj = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
+      let reminders = loadReminders(dateObj);
+      const editingIdx = input.getAttribute('data-editing');
+      if (editingIdx !== null) {
+        reminders[editingIdx] = text;
+        input.removeAttribute('data-editing');
+      } else {
+        reminders.push(text);
+      }
+      saveReminders(dateObj, reminders);
+      input.value = '';
+      renderReminders();
+    };
+
+    // Upcoming Reminders logic
+    function getAllRemindersInRange(daysAhead) {
+      const today = new Date();
+      let remindersArr = [];
+      for (let i = 0; i < daysAhead; i++) {
+        const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+        const key = `reminders-${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+        const reminders = JSON.parse(localStorage.getItem(key) || '[]');
+        if (reminders.length > 0) {
+          remindersArr.push({
+            date: new Date(date),
+            reminders
+          });
+        }
+      }
+      return remindersArr;
+    }
+
+    function renderUpcomingReminders() {
+      const range = parseInt(document.getElementById('upcomingRange').value, 10);
+      const upcomingList = document.getElementById('upcomingList');
+      const remindersArr = getAllRemindersInRange(range);
+      if (remindersArr.length === 0) {
+        upcomingList.innerHTML = '<div style="color:#aaa;">No upcoming reminders.</div>';
+        return;
+      }
+      upcomingList.innerHTML = remindersArr.map(item => {
+        const dateStr = item.date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        return `<div style="margin-bottom:8px;">
+          <span style="color:var(--accent-color);font-weight:bold;">${dateStr}:</span>
+          <ul style="margin:4px 0 0 18px; padding:0;">
+            ${item.reminders.map(rem => `<li style="text-align:left;">${rem}</li>`).join('')}
+          </ul>
+        </div>`;
+      }).join('');
+    }
+
+    // Initial render and event binding
+    document.addEventListener('DOMContentLoaded', function() {
+      renderUpcomingReminders();
+      document.getElementById('upcomingRange').addEventListener('change', renderUpcomingReminders);
+    });
+
+    // Also update upcoming reminders when reminders are changed
+    function renderReminders() {
+      const reminderList = document.getElementById('reminderList');
+      const reminderForm = document.getElementById('reminderForm');
+      const noDateMsg = document.getElementById('noDateMsg');
+      reminderList.innerHTML = '';
+      if (!selectedDate) {
+        reminderForm.style.display = 'none';
+        noDateMsg.style.display = '';
+        return;
+      }
+      reminderForm.style.display = '';
+      noDateMsg.style.display = 'none';
+      const dateObj = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
+      let reminders = loadReminders(dateObj);
+      if (reminders.length === 0) {
+        reminderList.innerHTML = '<div style="color:#aaa;">No reminders for this date.</div>';
+      } else {
+        reminders.forEach((rem, idx) => {
+          const div = document.createElement('div');
+          div.style.display = 'flex';
+          div.style.alignItems = 'center';
+          div.style.marginBottom = '6px';
+          div.innerHTML = `
+            <span style="flex:1;">${rem}</span>
+            <button data-edit="${idx}" style="margin-right:5px;background:#ffe3de;color:var(--accent-color);border:none;border-radius:4px;padding:2px 8px;cursor:pointer;">Edit</button>
+            <button data-del="${idx}" style="background:var(--accent-color);color:#fff;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;">Delete</button>
+          `;
+          reminderList.appendChild(div);
+        });
+      }
+      // Edit reminder
+      reminderList.querySelectorAll('button[data-edit]').forEach(btn => {
+        btn.onclick = function() {
+          const idx = +btn.getAttribute('data-edit');
+          const input = document.getElementById('reminderInput');
+          input.value = reminders[idx];
+          input.focus();
+          input.setAttribute('data-editing', idx);
+        };
+      });
+      // Delete reminder
+      reminderList.querySelectorAll('button[data-del]').forEach(btn => {
+        btn.onclick = function() {
+          const idx = +btn.getAttribute('data-del');
+          reminders.splice(idx, 1);
+          saveReminders(dateObj, reminders);
+          renderReminders();
+        };
+      });
+      renderUpcomingReminders();
+    }
+
+    // Show selected date and reminders
+    function showSelectedDate() {
+      const display = document.getElementById('selectedDateDisplay');
+      if (selectedDate) {
+        const dateObj = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
+        display.textContent = `Selected: ${dateObj.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+      } else {
+        display.textContent = '';
+      }
+      renderReminders();
+    }
+
+    generateCalendar();
+
+    document.getElementById('prevMonth').onclick = function() {
+      calMonth--;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear--;
+      }
+      generateCalendar(calYear, calMonth);
+      renderReminders();
+    };
+    document.getElementById('nextMonth').onclick = function() {
+      calMonth++;
+      if (calMonth > 11) {
+        calMonth = 0;
+        calYear++;
+      }
+      generateCalendar(calYear, calMonth);
+      renderReminders();
+    };
+
+    document.getElementById('todayBtn').onclick = function() {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      selectedDate = { year: calYear, month: calMonth, day: now.getDate() };
+      generateCalendar(calYear, calMonth);
+      showSelectedDate();
+    };
+
+    // Theme Picker
+    document.getElementById('themeColor').addEventListener('input', e => {
+      document.documentElement.style.setProperty('--accent-color', e.target.value);
+      document.getElementById('themeColor').style.background = `linear-gradient(90deg, ${e.target.value} 60%, #fff4f2 40%)`;
+    });
+    // On load, set the initial background
+    document.getElementById('themeColor').style.background = `linear-gradient(90deg, ${getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim()} 60%, #fff4f2 40%)`;
+  </script>
+
+</body>
+</html>
